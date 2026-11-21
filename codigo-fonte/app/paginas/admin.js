@@ -7,10 +7,44 @@ import { PLANOS } from '../ciencia.js';
 import { altitude } from '../meteo.js';
 import { rota } from '../nav.js';
 
-// estacoes automaticas do INMET em Mato Grosso (codigo, nome, lat, lon, altitude)
-const INMET_MT = [['A901', 'Cuiaba', -15.6069, -56.0608, 184], ['A917', 'Sinop', -11.9822, -55.5661, 367], ['A904', 'Sorriso', -12.555, -55.7227, 379],
-  ['A955', 'Lucas do Rio Verde', -13.0749, -55.9113, 393], ['A912', 'Campo Verde', -15.5588, -55.1794, 747], ['A923', 'Primavera do Leste', -15.5799, -54.3811, 680],
-  ['A907', 'Rondonopolis', -16.4625, -54.5802, 290], ['A902', 'Tangara da Serra', -14.65, -57.4316, 440], ['A911', 'Sapezal', -13.3038, -58.7633, 105], ['A916', 'Querencia', -12.603, -52.1625, 355]];
+// Estacoes automaticas do INMET em Mato Grosso que estavam operando em nov/2026 (reserva se o catalogo nao responder)
+const INMET_MT = [
+  ['A901', 'Cuiabá', -15.6069, -56.0608, 184], ['A917', 'Sinop', -11.9822, -55.5661, 367], ['A904', 'Sorriso', -12.555, -55.7228, 379],
+  ['A955', 'Lucas do Rio Verde', -13.075, -55.9114, 393], ['A912', 'Campo Verde', -15.5589, -55.1794, 747], ['A923', 'Primavera do Leste', -15.58, -54.3811, 680],
+  ['A907', 'Rondonópolis', -16.4625, -54.5803, 290], ['A902', 'Tangará da Serra', -14.65, -57.4317, 440], ['A911', 'Sapezal', -13.3039, -58.7633, 105],
+  ['A916', 'Querência', -12.6031, -52.1625, 355], ['A909', 'Alto Araguaia', -17.3394, -53.2244, 753], ['A934', 'Alto Taquari', -17.8411, -53.2894, 862],
+  ['A964', 'Aripuanã', -10.1825, -59.4597, 230], ['A967', 'Barra do Bugres', -15.0758, -57.1947, 186], ['A945', 'Barra do Garças', -15.8847, -52.2272, 304],
+  ['A927', 'Brasnorte (Novo Mundo)', -12.5219, -58.2314, 426], ['A905', 'Campo Novo do Parecis', -13.7858, -57.8386, 525], ['A962', 'Campos de Júlio', -13.7272, -59.2625, 620],
+  ['A957', 'Canarana', -13.4706, -52.3044, 430], ['A958', 'Chapada dos Guimarães', -15.4606, -55.7497, 800], ['A954', 'Cocalinho', -14.3856, -51.0097, 252],
+  ['A965', 'Colniza', -9.4522, -59.2353, 140], ['A963', 'Comodoro Norte', -13.6356, -59.785, 624], ['A968', 'Confresa', -10.6542, -51.5522, 240],
+  ['A949', 'Diamantino', -14.3778, -56.3797, 317], ['A970', 'Espigão do Leste', -11.4267, -52.1858, 380], ['A951', 'Feliz Natal', -12.3969, -54.93, 373],
+  ['A930', 'Gaúcha do Norte', -13.1847, -53.2575, 376], ['A932', 'Guiratinga', -16.3417, -53.7661, 525], ['A950', 'Itanhangá', -12.2342, -56.6022, 350],
+  ['A933', 'Itiquira', -17.175, -54.5017, 593], ['A946', 'Marcelândia', -11.085, -54.5139, 291], ['A961', "Mirassol d'Oeste", -15.6403, -58.0789, 263],
+  ['A953', 'Nova Canaã do Norte', -10.6244, -55.7242, 270], ['A928', 'Nova Maringá', -13.0386, -57.0922, 334], ['A929', 'Nova Ubiratã', -13.6867, -54.9561, 466],
+  ['A956', 'Nova Xavantina', -14.6978, -52.3503, 306], ['A947', 'Novo Santo Antônio', -12.2881, -50.9714, 205], ['A966', 'Poconé', -17.3367, -56.77, 100],
+  ['A937', 'Pontes e Lacerda', -15.3253, -59.2336, 273], ['A960', 'Porto Esperidião', -15.8608, -58.4722, 159], ['A935', 'Porto Estrela', -15.3247, -57.2258, 148],
+  ['A944', 'Rosário Oeste', -14.8289, -56.4419, 195], ['A903', 'São José do Rio Claro', -13.4539, -56.6772, 340], ['A936', 'Salto do Céu', -15.1247, -58.1272, 301],
+  ['A948', 'Santa Rita do Trivelato', -13.8181, -55.2678, 510], ['A931', 'Santo Antônio do Leste', -14.925, -53.8844, 662], ['A969', 'Santo Antônio do Leverger', -15.8547, -56.0708, 190],
+  ['A952', 'Tabaporã', -11.0506, -56.8358, 337]];
+
+/** Lista atual do INMET (estacoes automaticas de MT em operacao). Se o catalogo falhar, usa a lista acima. */
+async function catalogoInmet() {
+  try {
+    const r = await fetch('https://apitempo.inmet.gov.br/estacoes/T', { signal: AbortSignal.timeout(20000) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const todas = await r.json();
+    const titulo = (t) => t.toLowerCase().replace(/(^|[\s(.'])([a-zà-ú])/g, (m, a, b) => a + b.toUpperCase()).replace(/\b(Do|Da|Dos|Das|De|E)\b/g, (m) => m.toLowerCase());
+    const mt = todas.filter((e) => e.SG_ESTADO === 'MT');
+    return {
+      fonte: 'catalogo do INMET',
+      operando: mt.filter((e) => e.CD_SITUACAO === 'Operante' && !e.DT_FIM_OPERACAO).map((e) => [e.CD_ESTACAO, titulo(e.DC_NOME), +e.VL_LATITUDE, +e.VL_LONGITUDE, Math.round(+e.VL_ALTITUDE)]),
+      pane: mt.filter((e) => e.CD_SITUACAO !== 'Operante' || e.DT_FIM_OPERACAO).map((e) => e.CD_ESTACAO),
+    };
+  } catch (x) {
+    console.warn('catalogo INMET indisponivel, usando lista interna', x);
+    return { fonte: 'lista interna (nov/2026)', operando: INMET_MT, pane: [] };
+  }
+}
 
 let el; let usuarios = [];
 export async function abrir(secao) {
@@ -24,7 +58,7 @@ export async function abrir(secao) {
         <div class="rolagem"><table id="ad-us"></table></div></div>
       <div class="grade g2 mt">
         <div class="card"><h3>${ic('sinal')}Rede publica</h3><div id="ad-pub"></div>
-          <div class="linha-acoes mt"><button class="btn prim peq" id="ad-nova">+ Estacao publica</button><button class="btn peq" id="ad-mt">Adicionar 10 estacoes INMET de MT</button></div></div>
+          <div class="linha-acoes mt"><button class="btn prim peq" id="ad-nova">+ Estacao publica</button><button class="btn peq" id="ad-mt">Sincronizar com o INMET (MT)</button></div></div>
         <div class="card"><h3>${ic('relogio')}Atualizacao automatica</h3><div id="ad-status"></div></div>
       </div>`;
     $('#ad-filtro').addEventListener('change', tabela);
@@ -82,15 +116,18 @@ function publica() {
 }
 
 async function semearMT() {
+  const { fonte, operando, pane } = await catalogoInmet();
   const existentes = new Set(S.todas.map((e) => e.id));
   let novas = 0;
-  for (const [cod, nome, lat, lon, alt] of INMET_MT) {
+  for (const [cod, nome, lat, lon, alt] of operando) {
     const id = `pub_${cod.toLowerCase()}`;
     if (existentes.has(id)) continue;
     await setDoc(doc(db, 'stations', id), { owner: null, name: nome, type: 'publica', public: true, active: true, lat, lon, elevation: alt, propertyId: null, inmetCode: cod, deviceUid: null, deviceEmail: null, criadoEm: serverTimestamp() });
     novas++;
   }
-  toast(novas ? `${novas} estacoes adicionadas. Os dados chegam na proxima atualizacao horaria.` : 'As 10 estacoes ja estavam cadastradas.');
+  // estacoes que o INMET marcou como em pane ou desativadas: desliga aqui tambem (os dados viriam so do modelo)
+  const emPane = S.todas.filter((e) => e.public && e.active !== false && e.inmetCode && pane.includes(e.inmetCode));
+  toast(`${fonte}: ${operando.length} estacoes operando em MT, ${novas} nova(s) cadastrada(s).${emPane.length ? ` ${emPane.length} da rede estao em pane no INMET.` : ''} Os dados chegam na proxima atualizacao horaria.`);
 }
 
 function formPublica(e = null) {
