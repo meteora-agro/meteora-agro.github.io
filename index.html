@@ -756,6 +756,8 @@ main { max-width: 1240px; margin: 0 auto; padding: 22px 18px 90px; }
 .grade > .card, .lado > .card, .grade > * + .card { margin-top: 0; }
 .card h3 { margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
 .grade { display: grid; gap: 14px; }
+.grade > *, .lado > *, .kpis > *, .metricas > * { min-width: 0; }
+img, svg, canvas, iframe { max-width: 100%; }
 .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .gauto { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
@@ -883,7 +885,7 @@ dialog::backdrop { background: rgba(10, 20, 12, .55); backdrop-filter: blur(3px)
   .barra-inf svg.i { width: 22px; height: 22px; }
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .kpis .kpi:last-child { grid-column: span 2; }
-  .lado, .g2, .g3 { grid-template-columns: 1fr; }
+  .lado, .g2, .g3 { grid-template-columns: minmax(0, 1fr); }
   .recursos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .metricas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .heroi { grid-template-columns: 1fr; padding: 20px; }
@@ -893,6 +895,24 @@ dialog::backdrop { background: rgba(10, 20, 12, .55); backdrop-filter: blur(3px)
   .dias7 { grid-template-columns: repeat(7, 74px); overflow-x: auto; }
   main { padding: 16px 14px 96px; }
   h1 { font-size: 22px; }
+  /* celular: tudo um pouco mais compacto */
+  .heroi { gap: 10px; border-radius: 16px; }
+  .heroi h1 { font-size: 20px; }
+  .heroi p { font-size: 14px; }
+  .heroi .agora .t { font-size: 40px; }
+  .heroi select { margin-top: 10px; }
+  .kpis { gap: 8px; margin: 12px 0; }
+  .kpi { padding: 10px 12px; }
+  .kpi .r { font-size: 11px; }
+  .kpi .v { font-size: 20px; }
+  .card { padding: 14px; }
+  .metricas { gap: 8px; }
+  .metrica { padding: 10px 12px; }
+  .metrica .v { font-size: 20px; }
+  .metrica .r, .metrica .s { font-size: 11px; }
+  .grande-num { font-size: 32px; }
+  .cab { margin-bottom: 12px; }
+  .graf { height: 190px; }
 }
 
 /* ---------- impressao (relatorio) ---------- */
